@@ -16,9 +16,9 @@ Spring Security를 프로젝트에 적용하면 `FilterChainProxy` 을 통해 `S
 
 `SpringFilterChain`에는 정말 많은 수의 필터가 이미 구현돼있고, 얼마든지 더 확장할 수 있는 구조로 만들어져 있습니다.
 
-저는 이번에 이메일&비밀번호 방식의 로그인을 구현하게 됐는데, 우리 프로젝트는 프론트와 백엔드가 분리되어 있기 때문에 일반적인 폼 로그인 방식의 구현과 아주 살짝 다릅니다.
+현재 우리 프로젝트는 프론트와 백엔드가 분리되어 있기 때문에 저는 이번에 일반적인 폼로그인 방식이 아닌, REST API 방식의 이메일&비밀번호 인증을 구현하게 됐습니다.
 
-물론 인증 요청 파라미터는 이메일과 비밀번호 파라미터가 JSON 문자열로 들어오기 때문에 내부적인 처리 로직은 사실 기존 방식과 크게 다를 건 없긴 합니다.
+인증 요청 파라미터는 이메일과 비밀번호 파라미터가 JSON 문자열로 들어오기 때문에 내부적인 처리 로직은 사실 기존 폼로그인 방식과 크게 다를 게 없지만 예외 처리나 응답 등에서 아주 약간의 차이가 존재합니다.
 
 <br />
 
@@ -33,9 +33,9 @@ Spring Security를 프로젝트에 적용하면 `FilterChainProxy` 을 통해 `S
 
 <br />
 
-우선 기존에 인증을 처리하는 주체인 `AuthenticationProvider`를 확장해놓은 `CustomAuthenticationProvider`가 있는 상태입니다.
+우선 기존에 인증을 처리하는 주체인 `AuthenticationProvider`를 확장해놓은 `CustomAuthenticationProvider`가 있습니다.
 
-`CustomAuthenticationProvider`는 `UserDetailsService`를 확장한 `CustomUserDetailsService`를 의존하고 있는 상태입니다.
+그리고 `CustomAuthenticationProvider`는 `UserDetailsService`를 확장한 `CustomUserDetailsService`를 의존하고 있는 상태입니다.
 
 <br />
 
@@ -53,17 +53,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String email) throws UsernameNotFoundException {
         // 데이터 베이스에서 email로 유저를 찾습니다.
         // 데이터베이스에 해당하는 email이 없다면 예외를 던집니다.
-        final Member member = memberRepository.findByEmail(email) 
-                .orElseThrow(() -> new UsernameNotFoundException("email not found !")); 
-
         // 유저가 있다면 해당 유저의 정보를 context 객체에 담아 반환합니다.
-        return MemberAuthenticationContext.of(member, getGrantedAuthorities(member)); 
-    }
-
-    private List<GrantedAuthority> getGrantedAuthorities(final Member member) {
-        return new ArrayList<>() {{
-            add(new SimpleGrantedAuthority(member.role()));
-        }};
+        return MemberAuthenticationContext.of(
+                memberRepository.findByEmail(email)
+                        .orElseThrow(() -> new UsernameNotFoundException("email not found !"))
+        );
     }
 }
 ```
@@ -72,11 +66,11 @@ public class CustomUserDetailsService implements UserDetailsService {
 
 `CustomAuthenticationProvider`는 유저의 인증을 처리하는 책임을 갖습니다.
 
-`Authentication`는 스프링 시큐리티에서 사용하는 인증 토큰을 규격화한 인터페이스로, 콘크리트 클래스도 아주 많습니다.
+`authenticate` 메서드로 넘어오는 `Authentication`은 사용자가 인증을 요청하기 위해 서버에 전달한 파라미터를 갖는데, 이 파라미터는 이전에 요청을 받은 필터에 따라 달라집니다.
 
-이때 `authenticate` 메서드로 넘어오는 `Authentication` 객체는 사용자가 인증을 요청하기 위해 서버에 전달한 파라미터를 갖는데, 이 파라미터는 이전에 요청을 받은 필터에 따라 달라집니다.
+예를 들어 `AuthenticationProvider`에 인증 요청을 위임한 필터가 `UsernamePasswordAuthenticationFilter`라면 `AuthenticationProvider.authenticate()`로 넘어오는 파라미터는 아이디, 이메일과 비밀번호 같은 것들이 될 수 있습니다.
 
-예를 들어 `AuthenticationProvider`에 인증 요청을 위임한 필터가 `UsernamePasswordAuthenticationFilter`라면 `AuthenticationProvider.authenticate()`로 넘어오는 파라미터는 이메일과 비밀번호 같은 것들이 될 수 있습니다.
+> 참고로 `Authentication`은 스프링 시큐리티에서 사용하는 모든 인증 토큰을 규격화한 인터페이스로 스프링 시큐리티에서 아주 핵심적인 책임을 갖습니다.
 
 <br />
 
@@ -101,37 +95,48 @@ public final class CustomAuthenticationProvider implements AuthenticationProvide
         // 이 때 데이터베이스에서 꺼낸 비밀번호는 단방향 암호화 돼있기 때문에 복호화 할 수 없으므로,
         // 입력받은 비밀번호를 암호화하여 암호화 된 두 비밀번호를 비교합니다.
         // 비밀번호가 일치하지 않을 경우 예외를 던집니다.
-        verifyCredentials(encryptedPassword, enteredPassword);
-
-        // 인증에 성공하였으므로 인증 토큰을 발행합니다. 
-        // 이 때 인증 토큰에 비밀번호가 들어있으면 보안상 좋지 않으므로 비밀번호는 null로 치환합니다.
-        return new UsernamePasswordAuthenticationToken(context.getMember(), null, context.getAuthorities());
-    }
-
-    private void verifyCredentials(final String encryptedPassword, final String enteredPassword) {
         if (!passwordEncoder.matches(enteredPassword, encryptedPassword)) {
             throw new BadCredentialsException("password not matched !");
         }
+
+        // 이 인증처리자는 REST API 방식과 폼 로그인 방식을 모두 지원합니다.
+        // 이 구문에서 REST API 방식의 요청이었을 경우 RestAuthenticationToken을 생성하여 반환합니다.
+        // 이 때 인증 토큰에 비밀번호가 들어있으면 보안상 좋지 않으므로 비밀번호는 null로 치환합니다.
+        if (isRestAuthenticationToken(authentication.getClass())) {
+            return new RestAuthenticationToken(context.getUsername(), null, context.getAuthorities());
+        }
+
+        // REST API 방식이 아닌 폼 로그인 방식으로 인증에 성공하였으므로 UsernamePasswordAuthenticationToken을 발행합니다. 
+        // 이 때 역시 인증 토큰에 비밀번호가 들어있으면 보안상 좋지 않으므로 비밀번호는 null로 치환합니다.
+        return new UsernamePasswordAuthenticationToken(context.getUsername(), null, context.getAuthorities());
     }
 
     // `인증처리자(AuthenticationProvider)`가 어떤 종류의 토큰에 대한 처리를 지원할 것인지에 대한 여부입니다.
     // 사실 폼 로그인 방식과 REST API 방식의 인증 처리는 큰 차이가 없기 때문에 이 인증처리자가 두 방식을 모두 지원하도록 하였습니다.
     @Override
     public boolean supports(final Class<?> authentication) {
-        return UsernamePasswordAuthenticationToken.class.isAssignableFrom(authentication) || RestAuthenticationToken.class.isAssignableFrom(authentication);
+        return isUsernamePasswordAuthenticationToken(authentication) || isRestAuthenticationToken(authentication);
+    }
+
+    private boolean isUsernamePasswordAuthenticationToken(final Class<?> authentication) {
+        return UsernamePasswordAuthenticationToken.class.isAssignableFrom(authentication);
+    }
+
+    private boolean isRestAuthenticationToken(final Class<?> authentication) {
+        return RestAuthenticationToken.class.isAssignableFrom(authentication);
     }
 }
 ```
 
 <br />
 
-`RestAuthenticationToken`는 REST API 방식의 처리에서 사용 될 토큰으로, `AbstractAuthenticationToken`를 상속하여 확장 하였습니다.
+`RestAuthenticationToken`은 REST API 방식의 처리에서 사용 될 토큰으로, `AbstractAuthenticationToken`을 상속하여 확장 하였습니다.
 
-여기서 `AbstractAuthenticationToken`는 `Authentication`를 일부 구현한 추상 클래스입니다.
+> 참고로 여기서 `AbstractAuthenticationToken`은 `Authentication`을 일부 구현한 추상 클래스입니다.
 
 REST API 방식의 인증 요청이 들어올 경우 해당 요청을 처리하는 필터에서 요청을 받아 이 토큰을 생성하고, `AuthenticationProvider`에 처리를 위임합니다.
 
-이 때 `AuthenticationProvider`를 구현 한 `CustomAuthenticationProvider.supports`가 `RestAuthenticationToken.class`를 지원하고 있음을 명시하니 REST API 방식의 인증처리는 `CustomAuthenticationProvider`를 통해 진행되게 됩니다.
+이 때 `AuthenticationProvider`를 구현한 여러 콘크리트 클래스 중 `CustomAuthenticationProvider.supports`가 `RestAuthenticationToken.class`를 지원하고 있음을 명시하고 있으니 REST API 방식의 인증처리는 `CustomAuthenticationProvider`를 통해 진행되게 됩니다.
 
 <br />
 
@@ -149,6 +154,14 @@ public class RestAuthenticationToken extends AbstractAuthenticationToken {
         this.principal = principal;
         this.credentials = credentials;
         setAuthenticated(false);
+    }
+
+    // 사용자가 인증됐을 때 토큰을 발행 할 생성자입니다.
+    public RestAuthenticationToken(Object principal, Object credentials, Collection<? extends GrantedAuthority> authorities) {
+        super(authorities);
+        this.principal = principal;
+        this.credentials = credentials;
+        super.setAuthenticated(true);
     }
 
     @Override
@@ -195,7 +208,7 @@ public class RestLoginProcessingFilter extends AbstractAuthenticationProcessingF
     public Authentication attemptAuthentication(final HttpServletRequest request, final HttpServletResponse response) throws AuthenticationException, IOException, ServletException {
         // 들어온 요청이 위의 URI는 맞지만 넘어온 파라미터가 REST API 기반의 요청이 아닐 경우 예외를 던집니다.
         if (!isRest(request)) {
-            throw new IllegalStateException("REST 요청이 아닙니다.");
+            throw new IllegalStateException("It's not a REST request.");
         }
 
         // REST API 기반의 인증 요청이 맞다면 요청 데이터를 모든 인증관련 처리에 사용하려고 만든 SignRequestDto에 바인딩합니다.
@@ -203,7 +216,7 @@ public class RestLoginProcessingFilter extends AbstractAuthenticationProcessingF
 
         // 만약 이메일이나 비밀번호 데이터가 실제로 있지는 않다면 (필드는 있는 상태) 예외를 던집니다.
         if (!StringUtils.hasText(memberDto.getEmail()) || !StringUtils.hasText(memberDto.getPassword())) {
-            throw new IllegalStateException("이메일이나 비밀번호가 입력되지 않았습니다.");
+            throw new IllegalStateException("no email or password entered.");
         }
         
         // 인증되지 않은 사용자의 토큰을 생성해야 하므로 `RestAuthenticationToken`의 생성자를 호출합니다.
@@ -394,7 +407,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
 <br />
 
-이제 이에 대한 테스트 코드를 작성합니다.
+마지막으로 이에 대한 테스트 코드를 작성합니다.
 
 <br />
 
