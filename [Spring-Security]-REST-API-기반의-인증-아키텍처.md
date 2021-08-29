@@ -111,7 +111,7 @@ public final class CustomAuthenticationProvider implements AuthenticationProvide
         return new UsernamePasswordAuthenticationToken(context.getUsername(), null, context.getAuthorities());
     }
 
-    // `인증처리자(AuthenticationProvider)`가 어떤 종류의 토큰에 대한 처리를 지원할 것인지에 대한 여부입니다.
+    // 인증처리자(AuthenticationProvider)가 어떤 종류의 토큰에 대한 처리를 지원할 것인지에 대한 여부입니다.
     // 사실 폼 로그인 방식과 REST API 방식의 인증 처리는 큰 차이가 없기 때문에 이 인증처리자가 두 방식을 모두 지원하도록 하였습니다.
     @Override
     public boolean supports(final Class<?> authentication) {
