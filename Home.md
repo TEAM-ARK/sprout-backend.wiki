@@ -6,7 +6,7 @@
 
 ## **📜 Test**
 
-  - [외부 요인에 의한 실패가 없는 CI환경 구축기](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BTest%5D-%EC%99%B8%EB%B6%80-%EC%9A%94%EC%9D%B8%EC%97%90-%EC%9D%98%ED%95%9C-%EC%8B%A4%ED%8C%A8%EA%B0%80-%EC%97%86%EB%8A%94-CI%ED%99%98%EA%B2%BD-%EA%B5%AC%EC%B6%95%EA%B8%B0)
+  - [외부 요인에 의한 실패가 없는 CI환경 구축기](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BTest%5D-%EC%99%B8%EB%B6%80-%EC%9A%94%EC%9D%B8%EC%97%90-%EC%9D%98%ED%95%9C,-%EC%8B%A4%ED%8C%A8-%EC%97%86%EB%8A%94-CI%ED%99%98%EA%B2%BD-%EA%B5%AC%EC%B6%95%ED%95%98%EA%B8%B0)
 
 <br />
 
