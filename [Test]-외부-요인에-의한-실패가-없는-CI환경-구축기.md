@@ -35,7 +35,7 @@ ApplicationTest > boot() FAILED
 
 <br />
 
-CI 실패 로그를 살펴보니 `FileNotFoundException`가 발생하고 있었습니다. 
+CI 실패 로그를 살펴보니 `FileNotFoundException`이 발생하고 있었습니다. 
 
 문제를 추적하니 데이터베이스 접속정보 파일을 찾을 수 없는 상황이었습니다.
 
