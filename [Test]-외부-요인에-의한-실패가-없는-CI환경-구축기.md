@@ -53,7 +53,7 @@ CI 실패 로그를 살펴보니 `FileNotFoundException`이 발생하고 있었�
 
 알아보니 결국 Docker를 사용하는 방법이여서, 결국 디버깅을 하다말고 뜬금없이 Docker를 공부하게 됐습니다. 😭
 
-어느정도 Docker에 대한 감을 잡았다 생각하여, [📜 TestContainers 공식 문서](https://www.testcontainers.org/)를 보면서 환경을 구성하기 시작했습니다.
+약 두시간 후 어느정도 Docker에 대한 감을 잡았다고 생각해 [📜 TestContainers 공식 문서](https://www.testcontainers.org/)를 보면서 환경 구축에 들어갔습니다.
 
 다행히 문서가 아주 잘 돼있어서 크게 어려운 작업은 아니었던 것 같습니다.
 
