@@ -219,7 +219,7 @@ public class RestLoginProcessingFilter extends AbstractAuthenticationProcessingF
             throw new IllegalStateException("no email or password entered.");
         }
         
-        // 인증되지 않은 사용자의 토큰을 생성해야 하므로 `RestAuthenticationToken`의 생성자를 호출합니다.
+        // 인증되지 않은 사용자의 토큰을 생성해야 하므로 RestAuthenticationToken의 생성자를 호출합니다.
         return getAuthenticationManager().authenticate(new RestAuthenticationToken(memberDto.getEmail(), memberDto.getPassword()));
     }
 
