@@ -108,7 +108,7 @@ dependencies {
 public class MySQL80Extension implements BeforeAllCallback, AfterAllCallback {
     // MySQL8.0을 도커로 띄울 것이기 때문에 TestContainers에서 이를 추상화한 객체를 선언합니다.
     @Container
-    private MySQLContainer<?> MYSQL;
+    private static MySQLContainer<?> MYSQL;
  
     // 공식 문서에 따르면 별로 중요한 내용들은 아니라고 하였으니 구색만 맞춰서 대충 작성해줬습니다.
     private static final String DATABASE_NAME = "inflearn_backend";
