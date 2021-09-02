@@ -24,7 +24,7 @@
 
 `Interceptor`에서 모든 HTTP 통신내역을 기록하기 위해 우선 `Filter`를 건드려야 합니다.
 
-`Spring MVC`를 사용하고 있는데, 이 때 `WAS`는 `Tomcat`이 기동됩니다.
+우리 프로젝트는 현재 `Spring MVC`를 사용하고 있는데, 이 때 `WAS`는 `Tomcat`이 기동됩니다. 버전은 스프링 부트 버전에 따라 다르지만 8.5 이상입니다.
 
 그리고 `Filter`는 `Servlet`의 영역이기 때문에 `Tomcat`에 종속적입니다.
 
