@@ -1,3 +1,13 @@
+안녕하세요? 
+
+백엔드팀 한창훈 입니다. 🤪
+
+이번 포스팅은 `Spring Security`에 관한 내용을 다룹니다.
+
+---
+
+# 🕋 Spring Security
+
 `DelegatingFilterProxy` 는 표준 서블릿 필터를 구현하고 있고, 내부에 `FilterChainProxy`라는 이름의 위임 대상을 갖습니다.
 
 <br />
