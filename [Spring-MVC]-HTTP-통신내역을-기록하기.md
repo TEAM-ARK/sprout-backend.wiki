@@ -12,7 +12,9 @@
 
 저는 `Interceptor`라고 생각합니다.
 
-`Filter`는 `Spring`과 별개의 `Context`이기 때문에 세밀한 컨트롤이 힘들기 때문에, `Spring Context`에 들어오는 `Interceptor`가 가장 적당하다고 봤습니다.
+`Filter`는 `Spring`과 별개의 `Context`이기 때문에 세밀한 컨트롤이 매우 힘듭니다.
+
+따라서 `Spring Context`에 들어오는 `Interceptor`가 가장 적당하다고 봤습니다.
 
 <br />
 
