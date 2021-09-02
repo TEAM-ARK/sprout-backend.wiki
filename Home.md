@@ -6,17 +6,17 @@
 
 ## **📜 Test**
 
-  - [외부 요인에 의한 실패가 없는 CI환경 구축기](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BTest%5D-%EC%99%B8%EB%B6%80-%EC%9A%94%EC%9D%B8%EC%97%90-%EC%9D%98%ED%95%9C,-%EC%8B%A4%ED%8C%A8-%EC%97%86%EB%8A%94-CI%ED%99%98%EA%B2%BD-%EA%B5%AC%EC%B6%95%ED%95%98%EA%B8%B0)
+  - [외부 요인에 의한 실패가 없는 CI환경 구축기 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BTest%5D-%EC%99%B8%EB%B6%80-%EC%9A%94%EC%9D%B8%EC%97%90-%EC%9D%98%ED%95%9C,-%EC%8B%A4%ED%8C%A8-%EC%97%86%EB%8A%94-CI%ED%99%98%EA%B2%BD-%EA%B5%AC%EC%B6%95%ED%95%98%EA%B8%B0)
 
 <br />
 
 ## **📜 Spring MVC**
-  - [HTTP 통신내역을 기록하기](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-MVC%5D-HTTP-%ED%86%B5%EC%8B%A0%EB%82%B4%EC%97%AD%EC%9D%84-%EA%B8%B0%EB%A1%9D%ED%95%98%EA%B8%B0)
+  - [HTTP 통신내역을 기록하기 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-MVC%5D-HTTP-%ED%86%B5%EC%8B%A0%EB%82%B4%EC%97%AD%EC%9D%84-%EA%B8%B0%EB%A1%9D%ED%95%98%EA%B8%B0)
 
 <br />
 
 ## **📜 Spring Security**
-  - [REST API 기반의 인증 아키텍처](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-REST-API-%EA%B8%B0%EB%B0%98%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98)
+  - [REST API 기반의 인증 아키텍처 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-REST-API-%EA%B8%B0%EB%B0%98%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98)
 
 <br />
 
