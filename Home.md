@@ -24,7 +24,7 @@
 <br />
 
 ## **📜 Nginx**
-  - [Nginx를 통한 리버스 프록시 - 손민철]()
+  - [Nginx를 통한 리버스 프록시 - 손민철](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/Nginx%EB%A5%BC-%ED%86%B5%ED%95%9C-%EB%A6%AC%EB%B2%84%EC%8A%A4-%ED%94%84%EB%A1%9D%EC%8B%9C)
 
 <br />
 
