@@ -71,15 +71,3 @@ server {
 이제 이렇게 설정된 리버스 프록시를 통해 무중단 배포를 진행하려합니다.
 
 그에 관한 내용은 다음에 이어질 글에서 작성될 예정입니다.
-
-
------------------------
-## 참조
-[Nginx 공식문서 - 로드 밸런싱](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/#choosing-a-load-balancing-method)
-
-[Nginx 공식문서 - 리버스 프록시](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy)
-
-[Nginx - 리버스 프록시 정의](https://www.nginx.com/resources/glossary/reverse-proxy-server)
-
-[위키피디아](https://ko.wikipedia.org/wiki/Nginx)
-
