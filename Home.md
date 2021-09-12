@@ -20,6 +20,7 @@
   - [Oauth Custom Redirect URI - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-Oauth-Custom-Redirect-URI)
   
   - [Oauth 일반 로그인 분리 - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-Oauth-%EC%9D%BC%EB%B0%98-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EB%B6%84%EB%A6%AC)
+  - [Properties 암호화 Jasypt 라이브러리 - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BEncryption%5D-Properties-%EC%95%94%ED%98%B8%ED%99%94-Jasypt-%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC)
 
 <br />
 
