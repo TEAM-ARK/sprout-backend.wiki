@@ -10,26 +10,24 @@
 
 <br />
 
-## **📜 Spring MVC**
+## **📜 Web**
   - [HTTP 통신내역을 기록하기 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-MVC%5D-HTTP-%ED%86%B5%EC%8B%A0%EB%82%B4%EC%97%AD%EC%9D%84-%EA%B8%B0%EB%A1%9D%ED%95%98%EA%B8%B0)
 
 <br />
 
-## **📜 Spring Security**
+## **📜 Secure**
   - [REST API 기반의 인증 아키텍처 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-REST-API-%EA%B8%B0%EB%B0%98%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98)
   - [Oauth Custom Redirect URI - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-Oauth-Custom-Redirect-URI)
   
   - [Oauth 일반 로그인 분리 - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-Oauth-%EC%9D%BC%EB%B0%98-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EB%B6%84%EB%A6%AC)
 
+- [민감정보 암호화를 위한 Jasypt- 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BEncryption%5D-Properties-%EC%95%94%ED%98%B8%ED%99%94-Jasypt-%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC)
+
 <br />
 
-## **📜 Nginx**
+## **📜 Server**
   - [Nginx를 통한 리버스 프록시 - 손민철](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/Nginx%EB%A5%BC-%ED%86%B5%ED%95%9C-%EB%A6%AC%EB%B2%84%EC%8A%A4-%ED%94%84%EB%A1%9D%EC%8B%9C)
 
-<br />
-
-## **📜 Jasypt**
-- [Properties 암호화 Jasypt 라이브러리 - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BEncryption%5D-Properties-%EC%95%94%ED%98%B8%ED%99%94-Jasypt-%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC)
 <br />
 
 
