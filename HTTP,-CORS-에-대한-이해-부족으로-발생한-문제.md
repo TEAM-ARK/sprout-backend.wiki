@@ -320,11 +320,58 @@ CORS관련 문제의 원인은 알았는데, 해결 방법을 찾지 못하던 �
 
 <br />
 
-저는 스프링 시큐리티에 대해 아래와 같은 설정을 추가했었습니다.
+스프링 부트에서는 스프링 MVC를 통해 CORS를 허용하는 방법과 스프링 시큐리티를 통해 CORS를 허용하는 두가지 방법이 있습니다.
+
+스프링 MVC 공식 문서에의 [CORS 섹션](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-cors) 에서는 CORS를 허용하려면 다음과 같은 코드를 작성하라고 하죠.
+
+```java
+@Configuration
+@EnableWebMvc
+public class WebConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+
+        registry.addMapping("/api/**")
+            .allowedOrigins("https://domain2.com")
+            .allowedMethods("PUT", "DELETE")
+            .allowedHeaders("header1", "header2", "header3")
+            .exposedHeaders("header1", "header2")
+            .allowCredentials(true).maxAge(3600);
+
+        // Add more mappings...
+    }
+}
+```
+
+<br />
+
+반대로 스프링 시큐리티 공식문서의 [CORS 섹션](https://docs.spring.io/spring-security/site/docs/4.2.x/reference/html/cors.html#cors)에서는 이렇게 서술합니다.
+
+>Spring Framework provides first class support for CORS. CORS must be processed before Spring Security because the pre-flight request will not contain any cookies (i.e. the JSESSIONID). If the request does not contain any cookies and Spring Security is first, the request will determine the user is not authenticated (since there are no cookies in the request) and reject it.
+>
+>The easiest way to ensure that CORS is handled first is to use the CorsFilter. Users can integrate the CorsFilter with Spring Security by providing a CorsConfigurationSource using the following:
+
+<br />
+
+간단하게, `사전요청(Preflight)`에는 쿠키가 없으므로 (Spring에서 사용하는 Tomcat은 `JSESSIONID`이라는 이름으로 쿠키를 내려줍니다.) CORS는 반드시 스프링 시큐리티보다 먼저 체크되고 처리되어야 한다는 것입니다.
+
+왜냐하면 쿠키가 없는 요청에 대해 스프링 시큐리티가 검증에 들어가면 인증되지 않은 사용자로 구분될 것이 분명하므로 요청이 튕겨져 나가게 되기 때문이죠.
+
+이를 스프링 시큐리티에서 가장 간단하게 사용할 수 있는 방법으로 `CorsFilter`를 사용하는 방법을 소개하고 있습니다.
+
+저는 스프링 시큐리티를 사용하므로 스프링 시큐리티에서 함께 통합해서 관리하고 싶어 스프링 시큐리티로 `CorsFilter`를 설정했고, 아래와 같은 코드를 추가했습니다.
 
 <br />
 
 ```java
+@Override
+protected void configure(final HttpSecurity http) throws Exception {
+    http
+        .cors() // CorsFilter를 사용할 것
+    ...
+}
+
 public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
 
@@ -335,7 +382,7 @@ public CorsConfigurationSource corsConfigurationSource() {
     configuration.setAllowCredentials(true); // 사용자 자격 증명(쿠키, 인증키)을 사용할 것
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    source.registerCorsConfiguration("/**", configuration);
+    source.registerCorsConfiguration("/**", configuration); // 모든 URL에 대해 위의 설정을 사용해 CORS 처리를 할 것
     return source;
 }
 ```
