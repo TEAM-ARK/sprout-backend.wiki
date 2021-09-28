@@ -13,7 +13,7 @@
 ## **📜 Web**
   - [HTTP 통신내역을 기록하기 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-MVC%5D-HTTP-%ED%86%B5%EC%8B%A0%EB%82%B4%EC%97%AD%EC%9D%84-%EA%B8%B0%EB%A1%9D%ED%95%98%EA%B8%B0)
 
-  - [CORS 문제와 해결방안 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/Preflight,-CORS)
+  - [HTTP, CORS 에 대한 이해 부족으로 발생한 문제 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/HTTP,-CORS-%EC%97%90-%EB%8C%80%ED%95%9C-%EC%9D%B4%ED%95%B4-%EB%B6%80%EC%A1%B1%EC%9C%BC%EB%A1%9C-%EB%B0%9C%EC%83%9D%ED%95%9C-%EB%AC%B8%EC%A0%9C)
 
 <br />
 
