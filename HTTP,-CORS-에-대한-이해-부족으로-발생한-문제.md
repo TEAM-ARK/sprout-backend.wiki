@@ -304,7 +304,7 @@ login() {
 
 <br />
 
-## 해결
+## CORS 해결
 
 ---
 
@@ -436,3 +436,59 @@ Since:
 저는 근데 여기다가 와일카드를 사용했고, 이는 `서버로 오는 요청 중 모든 패턴의 요청을 허용`이 되므로 결과적으로 말장난 같긴 합니다 ㅎㅎㅎ 🤣
 
 아무튼 이렇게 CORS 문제를 해결할 수 있었습니다.
+
+하지만 이게 끝이 아니었습니다... 😣
+
+<br />
+
+# HttpOnly
+
+---
+
+이건 뭔지 몰라서 실제로 문제가 없는데 문제가 있는 걸로 착각했던 내용이었습니다.
+
+CORS 문제를 해결했음에도 불구하고 크롬 개발자도구에서 서버에서 응답한 쿠키를 찾을 수 없었기 때문이었습니다.
+
+그래서 패킷을 까봤는데, HTTP 응답 헤더에는 쿠키가 제대로 들어있었죠.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135028565-22ab60dd-8a1a-4dd4-8f35-23adaa44181b.png)
+
+<br />
+
+근데 위 이미지에서 보시다시피 맨 끝에 `HttpOnly`라는 알수없는 태그가 `노란 느낌표`와 함께 달려있었고, 이게 원인인것 같아 찾아보다가 결국 `OWASP` 에서 [관련 내용](https://owasp.org/www-community/HttpOnly)을 찾을 수 있었습니다.
+
+<br />
+
+> If the HttpOnly flag (optional) is included in the HTTP response header, the cookie cannot be accessed through client side script (again if the browser supports this flag). As a result, even if a cross-site scripting (XSS) flaw exists, and a user accidentally accesses a link that exploits this flaw, the browser (primarily Internet Explorer) will not reveal the cookie to a third party.
+
+<br />
+
+원칙적으로 `SOP`에 의해 `출처(Origin)`가 다른 서버에서 리소스를 얻어올 수 없는데, 이를 `CORS`라는 일종의 위법성 조각 사유를 만족해 임의의 리소스를 얻어오게 되면 자연스럽게 `XSS`, `CSRF` 등의 공격에 취약해지게 됩니다.
+
+따라서 이 문제를 보완하기 위한 추가적인 보안 기법이 적용됬는데, 이게 바로 `HttpOnly`라는 이름의 `세션 탈취 방어 기법`입니다.
+
+`HttpOnly`는 HttpOnly가 설정된 쿠키는 HTTP 통신 상에서만 사용되어야 한다는 것으로, HTTP 통신에서만 사용되는 데이터이기 때문에 자바스크립트 같은 외부 프로세스가 접근할 수 없게 됩니다. 
+
+`Microsoft`가 `2002`년에 `MS Internet Explorer 6.0 SP1`에 적용한 이후로 현재는 대부분의 웹 브라우저가 지원하는 보안 기법이라고 합니다.
+
+<br />
+
+쉽게 말하자면 **"이거 원래 안되는건데 니가 하도 달라고해서 준거니까, 여기다 이상한짓 하지말고 준대로 쓰기만 해 !"** 라고 강제하는 것입니다.
+
+<br />
+
+실제로 자바스크립트를 통해 해당 쿠키에 접근하려고 하니 `HttpOnly 설정이 되어 있어 액세스할 수 없다는 에러 메시지가 발생`하였습니다. (이미지 캡처를 깜빡했습니다...)
+
+<br />
+
+하지만 `HttpOnly`는 `XSS`와 `CSRF` 공격에 대해 최소한의 방어는 보장하지만, 완벽한 방어는 보장하지 않기 때문에, 보안 공격을 고려한다면 `XSS Filter`, `CSRF Filter`등의 추가적인 보안 시스템을 구축해야 합니다.
+
+<br />
+
+정리하자면 CORS 문제를 해결했고, 인증과정을 거쳐 서버에서는 정상적으로 쿠키를 응답하였으나 해당 쿠키는 `HttpOnly`가 적용된 보안 쿠키였기 때문에, 클라이언트 환경에서 해당 쿠키가 노출되지 않는 상태였습니다.
+
+저는 쿠키가 넘어오지 않는(실제론 넘어왔으나 보이지만 않은 😅) 이 상황이 이해되지 않아 HTTP 패킷을 뜯어 HTTP 헤더를 분석했고, 거기서 숨겨져있는 쿠키와 함께 HttpOnly라는 키워드를 얻어 이 문제의 전말을 깨닫게 된 것이죠. 🤣
+
+<br />
