@@ -40,10 +40,7 @@ SOP는 2011년에 [RFC-6454](https://datatracker.ietf.org/doc/html/rfc6454) 에 
 
 <br />
 
-```
-🚨 Access to fetch at ‘https://www.google.com/’ from origin ‘http://localhost:3000’ has been blocked by CORS policy: No ‘Access-Control-Allow-Origin’ header is present on the requested resource. 
-If an opaque response serves your needs, set the request’s mode to ‘no-cors’ to fetch the resource with CORS disabled.
-```
+> Access to fetch at ‘https://www.google.com/’ from origin ‘http://localhost:3000’ has been blocked by CORS policy: No ‘Access-Control-Allow-Origin’ header is present on the requested resource. If an opaque response serves your needs, set the request’s mode to ‘no-cors’ to fetch the resource with CORS disabled.
 
 <br />
 
@@ -101,15 +98,13 @@ URL에는 정말 많은 요소가 존재하지만, 기본적으로 아래의 요
 
 <br />
 
-```
-3.3.2 http URL
+> 3.3.2 http URL
+>
+>…
+>If the port is empty or not given, port 80 is assumed. 
+>The semantics are that the identified resource is located at the server listening for TCP connections on that port of that host, and the Request-URI for the resource is abs_path (section 5.1.2).
+>…
 
-…
-If the port is empty or not given, port 80 is assumed. 
-The semantics are that the identified resource is located at the server listening for TCP connections on that port of that host, and the Request-URI for the resource is abs_path (section 5.1.2).
-…
-
-```
 
 <br />
 
@@ -119,15 +114,21 @@ The semantics are that the identified resource is located at the server listenin
 
 CORS는 세가지 방식을 통해 허용됩니다.
 
-이 세가지 방식을 잘 이해해야 CORS로 인한 문제를 회피하거나 해결할 수 있습니다.
+일단 명심해야 할 것은 아래의 모든 시나리오는 결국 서버에서 내려주는 응답 헤더에 `Access-Control-Allow-Origin`가 포함돼있는지를 알기 위함임을 잊지 말아야 하며, 아래의 모든 시나리오를 잘 이해해야 결과적으로 CORS로 인한 문제를 회피하거나 해결할 수 있습니다.
 
 <br />
 
-# Preflight
+## Preflight
 
 ---
 
 `사전요청(Preflight)`은 타 출처로의 리소스 요청시 요청을 받는 서버에서 CORS 요청에 대한 메서드와 헤더에 대해 인식하고 있는지를 먼저 체크하는 것으로, 가장 일반적인 시나리오입니다.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135010498-3dae9a20-3174-440e-a35c-e30f308e6ee4.png)
+
+<br />
 
 사전요청은 HTTPHeader("Access-Control-Request-Method"), HTTPHeader("Access-Control-Request-Headers"), HTTPHeader("Origin") 총 3가지의 HTTP request headers를 사용하는 HTTPMethod("OPTIONS") 요청이며, 위 헤더에 대한 검사와 모종의 처리를 서버에서 해주게 되면 사전요청이 통과됩니다.
 
@@ -189,3 +190,120 @@ login 엔드포인트에 대해 프리플라이트 요청이 먼저 발생하고
 
 <br />
 
+만약 서버에서 프리플라이트 요청에 대한 처리가 돼있지 않다면 프리플라이트 요청 시 아래와 같은 에러 메시지가 발생하게 됩니다.
+
+<br />
+
+> OPTIONS http://www.ark-inflearn.shop/api/v1/login 405 (Method Not Allowed) Failed to load http://www.ark-inflearn.shop/api/v1/login: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource. Origin 'http://localhost:3000' is therefore not allowed access. The response had HTTP status code 405. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+
+<br />
+
+## Simple Request
+
+---
+
+![image](https://user-images.githubusercontent.com/71188307/135011649-22134319-3e3e-41c3-9ae7-6c9a516b5d38.png)
+
+<br />
+
+[MDN 문서](https://developer.mozilla.org/ko/docs/Web/HTTP/CORS#%EC%A0%91%EA%B7%BC_%EC%A0%9C%EC%96%B4_%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4_%EC%98%88%EC%A0%9C)를 보면 특정한 조건을 만족할때 프리플라이트가 배제된 `단순요청(Simple Request)`이 발생한다고 나와있습니다.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135011758-fd5c26cf-941a-49e4-9f2b-8db1500bf134.png)
+
+<br />
+
+2,3 조건을 보니 기본적인 HTTP 헤더를 제외한 다른 헤더를 사용하면 안된다는 것은 사실상 단순요청이 발생하는 상황을 만들기가 어려울 것 같다는 생각이 듭니다.
+
+대체로 API 서버를 개발하면 `Content-Type`은 `application/json`이나 `text/xml`을 사용하기 때문입니다.
+
+그냥 이런것도 있구나 정도로 이해하고 넘기면 될만한 내용인 것 같습니다.
+
+<br />
+
+## Credentialed Request
+
+---
+
+일반적인 HTTP 요청과 다르게 HTTP 요청에 `자격증명(Credential)`이 포함된 경우를 의미합니다.
+
+여기서 자격증명(Credential) 이라는 것은, 쿠키나 인증과 관련된 헤더(인증키 등)을 의미하는데, 기본적으로 브라우저가 제공하는 `XMLHttpRequest`나 `Fetch API`를 사용하게 되면 요청에 자격증명을 담지 않습니다.
+
+이렇게 되면 만약 서버에서 인증정보를 요구하는 경우, 예를 들자면 세션-쿠키 방식의 인증체계를 사용하는데 로그인이 필요하다거나 하는 경우에 브라우저에서 쿠키를 보내지 않게 되기 때문에 서버는 계속해서 인증을 요구하게되어 서버로 요청이 갈때마다 로그인 페이지로 리다이렉트되는 경우가 발생할 수 있습니다.
+
+따라서 브라우저는 서버에 임의의 요청을 보낼 경우 HTTP 헤더에 인증 정보를 담아야 하는데, 이때 사용할 수 있는 옵션이 `credentials` 옵션입니다.
+
+이 부분은 코드로 보는게 더 이해하기 쉬울 것 같습니다.
+
+<br />
+
+```javascript
+login() {
+      let uri = 'http://www.ark-inflearn.shop/api/v1/login';
+      let data = {
+        email: "test12551@email.com",
+        password: "AASHFKHQWFQYW#qwhfgqwf123!",
+      }
+      axios.post(uri, data, { withCredentials: true })
+          .then(() => {
+            alert("Successes login!");
+          })
+          .catch(err => {
+            alert(err.response.data.responseBody);
+          });
+    }
+```
+
+<br />
+
+`axios` 헤더에 `{ withCredentials: true }`라는 코드를 작성했습니다.
+
+`http://www.ark-inflearn.shop/api/v1/login`로 요청을 보낼 때 쿠키 등의 인증정보를 함께 보내겠다는 의미입니다.
+
+<br />
+
+이렇게 보면 매우 간단하지만 이 경우 정말 골때리는 상황이 발생합니다. (제가 이번에 삽질한 상황이 이 상황이었습니다. 😭)
+
+바로 `Access-Control-Allow-Origin`에 `와일드카드(*, asterisk)`를 사용할 수 없다는 것입니다.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135012824-6d09b235-25f6-4083-9d53-f50343cccd7e.png)
+
+<br />
+
+어떤 경우에라도 CORS 헤더를 응답하는것을 허용하겠다고 했는데 오히려 와일드카드를 사용했기 때문에 안된다니? 처음에 이 부분이 정말 이해가 안되서 삽질을 했던거죠.
+
+바로 CORS 시나리오 중 HTTP 요청에 `자격증명(Credential)`이 포함됐을 경우에 대한 내용을 이해하지 못했기 때문이었습니다.
+
+이 시나리오에서는 두가지 규칙을 반드시 지켜야 합니다.
+
+<br />
+
+- `Access-Control-Allow-Origin`에는 `*`를 사용할 수 없으며, 반드시 명시적인 URL을 허용해야 합니다.
+- 응답 헤더에는 반드시 `Access-Control-Allow-Credentials: true`가 존재해야 합니다.
+
+<br />
+
+이 내용을 이해했음에도 약간 더 삽질을 하게 됐는데, 우리가 진행하는 사이드 프로젝트의 현 상황때문이었습니다.
+
+그게 뭐냐면, 백엔드 서버는 구축이 되어 24시간 가동중인데, 프론트 서버가 아직 구축되지 않은 상태라 프론트 팀에서는 각자의 로컬에 프론트 서버를 띄우고 작업하고 있었기 때문입니다.
+
+따라서 명시할 URL이 없었습니다.
+
+생각나는 URL이래봐야 `localhost`라던가 `127.0.0.1` 정도뿐인데, 해봤자 안될게 뻔했기 때문이죠.
+
+<br />
+
+# 해결
+
+---
+
+문제의 원인은 알았는데, 해결 방법을 찾지 못하던 중 다행히 스프링 시큐리티(Spring Security)의 문서에서 이러한 상황을 해결할 수 있는 방법을 찾아냈습니다.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135013475-d3de96f2-d5fb-4f8f-ac67-4f00c3e7bc4b.png)
+
+<br />
