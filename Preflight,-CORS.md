@@ -263,13 +263,17 @@ login() {
 
 <br />
 
-이렇게 보면 매우 간단하지만 이 경우 정말 골때리는 상황이 발생합니다. (제가 이번에 삽질한 상황이 이 상황이었습니다. 😭)
+이렇게 보면 매우 간단하지만 이 경우 정말 골때리는 문제가 발생합니다. (제가 이번에 삽질을 하게 된 문제 중 하나가 이 문제였습니다. 😭)
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135012824-6d09b235-25f6-4083-9d53-f50343cccd7e.png)
 
 바로 `Access-Control-Allow-Origin`에 `와일드카드(*, asterisk)`를 사용할 수 없다는 것입니다.
 
 <br />
 
-![image](https://user-images.githubusercontent.com/71188307/135012824-6d09b235-25f6-4083-9d53-f50343cccd7e.png)
+![image](https://user-images.githubusercontent.com/71188307/135025098-ce105d55-c60d-481e-bf86-8bc3f6a71151.png)
 
 <br />
 
@@ -301,6 +305,10 @@ login() {
 # 해결
 
 ---
+
+> 여기부턴 자바, 스프링 부트와 스프링 시큐리티의 내용을 다룹니다.
+
+<br />
 
 문제의 원인은 알았는데, 해결 방법을 찾지 못하던 중 다행히 스프링 시큐리티(Spring Security)의 문서에서 이러한 상황을 해결할 수 있는 방법을 찾아냈습니다.
 
