@@ -304,7 +304,7 @@ login() {
 
 <br />
 
-# 해결
+## 해결
 
 ---
 
@@ -312,10 +312,80 @@ login() {
 
 <br />
 
-문제의 원인은 알았는데, 해결 방법을 찾지 못하던 중 다행히 스프링 시큐리티(Spring Security)의 문서에서 이러한 상황을 해결할 수 있는 방법을 찾아냈습니다.
+CORS관련 문제의 원인은 알았는데, 해결 방법을 찾지 못하던 중 다행히 `스프링 시큐리티(Spring Security)`의 문서에서 이러한 상황을 해결할 수 있는 방법을 찾아냈습니다.
 
 <br />
 
 ![image](https://user-images.githubusercontent.com/71188307/135013475-d3de96f2-d5fb-4f8f-ac67-4f00c3e7bc4b.png)
 
 <br />
+
+저는 스프링 시큐리티에 대해 아래와 같은 설정을 추가했었습니다.
+
+<br />
+
+```java
+public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration configuration = new CorsConfiguration();
+
+    configuration.setAllowedOrigins(Collections.singletonList("*")); // 모든 Origin에서의 요청을 허용
+    configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")); // 해당 Http Methods를 사용하는 요청을 허용
+    configuration.setAllowedHeaders(List.of("authorization", "content-type", "x-auth-token")); // 해당 헤더를 사용하는 요청을 허용
+    configuration.setExposedHeaders(Collections.singletonList("x-auth-token")); // 헤더에 CSRF 토큰이 있는 요청에 대해 모든 응답 헤더를 노출
+    configuration.setAllowCredentials(true); // 사용자 자격 증명(쿠키, 인증키)을 사용할 것
+
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", configuration);
+    return source;
+}
+```
+
+<br />
+
+```java
+configuration.setAllowedOrigins(Collections.singletonList("*"));
+```
+
+<br />
+
+위 코드가 문제였는데, 다행히 스프링 시큐리티 팀에서 해당 문제를 회피할 수 있는 `setAllowedOriginPatterns`라는 API를 하나 제공하고 있었습니다.
+
+<br />
+
+```java
+configuration.setAllowedOriginPatterns(Collections.singletonList("*"));
+```
+
+<br />
+
+이 API에 대한 문서를 찾아보니 다음과 같은 내용이 있습니다.
+
+<br />
+
+```text
+public CorsConfiguration setAllowedOriginPatterns(@Nullable List<String> allowedOriginPatterns)
+
+Alternative to setAllowedOrigins(java.util.List<java.lang.String>) that supports more flexible origins patterns with "*" anywhere in the host name in addition to port lists. Examples:
+
+https://*.domain1.com -- domains ending with domain1.com
+https://*.domain1.com:[8080,8081] -- domains ending with domain1.com on port 8080 or port 8081
+https://*.domain1.com:[*] -- domains ending with domain1.com on any port, including the default port
+
+In contrast to allowedOrigins which only supports "*" and cannot be used with allowCredentials, when an allowedOriginPattern is matched, the Access-Control-Allow-Origin response header is set to the matched origin and not to "*" nor to the pattern. 
+Therefore allowedOriginPatterns can be used in combination with setAllowCredentials(java.lang.Boolean) set to true.
+
+By default this is not set.
+
+Since:
+5.3
+```
+
+<br />
+
+즉, `Origin` 자체를 명시해야 하는데, 명시해야 할 `Origin`이 마땅치 않으니 이를 패턴을 통해 보다 더 유연한 방법으로 요청을 구분하고 허용하는 것입니다.
+
+간단히 말해 위와 아래의 차이는 `서버로 오는 모든 요청에 대해 허용`하느냐, `서버로 오는 요청 중 특정한 패턴을 만족하는 요청만 허용`하느냐의 차이인 것이죠...
+
+저는 근데 여기다가 와일카드를 사용했으니 결과적으로 말장난 같긴 합니다 ㅎㅎㅎ 🤣
+
+아무튼 이렇게 CORS 문제를 해결할 수 있었습니다.
