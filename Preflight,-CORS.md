@@ -1,0 +1,191 @@
+안녕하세요?
+
+백엔드팀 한창훈입니다.
+
+스스로 CORS에 대해 어느정도 이해하고 있다고 생각하고 있었으나, 이번에 웹 서버를 A to Z로 구축하며 여러번 삽질을 하게 되어 삽질을 하게 만든 CORS 문제와 이 문제의 원인 및 해결방안에 대해 기고합니다.
+
+<br />
+
+# SOP(Same-Origin Policy)
+
+---
+
+`웹(Web)`에는 다른 출처로의 리소스 요청을 제한하는 `SOP(Same-Origin Policy)`라는 보안정책이 있습니다. 
+
+SOP는 2011년에 [RFC-6454](https://datatracker.ietf.org/doc/html/rfc6454) 에 제안되었으며, 말 그대로 같은 출처에 대해서만 리소스를 요청할 수 있어야 한다는 보안정책을 의미합니다.
+
+<br />
+
+> 🔔 RFC: 간단하게 모든 인터넷 기술의 표준을 정의한 문서라고 생각해도 무방합니다.
+
+<br />
+
+이러한 SOP 정책으로 인해 기본적으로 다른 출처로의 요청은 금지돼있으나, 이렇게 FM으로 다 막아버리면 효율성이 너무 떨어집니다.
+
+<br />
+
+비유가 좀 이상하긴 하지만, 원칙적으로 도로를 건널때는 횡단보도, 육교, 지하도를 통해 건너야 합니다만 골목길이나 이면도로같은 곳에서는 현실적으로 무단횡단이 빈번하게 일어나고, 경찰도 이를 제지하지는 않습니다.
+
+도로가 좁거나 차가 많이 지나다니지 않는 상황이므로 사고가 발생할 가능성이 현저히 낮은 상황에 횡단보도가 1km 앞에 있다면 대부분의 사람들은 횡단보도를 통해 건너기 위해 1km를 걸어가느니 그냥 무단횡단하는것을 선택할 가능성이 높습니다.
+
+이편이 훨씬 더 시간을 절약할 수 있으니까요. (물론 법적으로는 불법이긴 합니다. 무단횡단은 조심조심 합시다...)
+
+<br />
+
+비슷하게 웹 개발을 하다 보면 타 출처로의 리소스 요청은 빈번하게 있는 일이기 때문에 항상 동일 출처로만 리소스 요청을 하도록 강제하는 것은 매우 비효율적인 상황을 빈번하게 만들 수 있습니다.
+
+따라서 원칙적으로 타 출처로의 리소스 요청은 `SOP`를 근거로 금지하되, 특정한 조건을 만족하면 타 출처로의 리소스 요청을 허용하는 `CORS`라는 이름의 일종의 `위법성 조각 사유`를 만들어 놓은 것입니다.
+
+만약 CORS 마저 허용하지 못한다면 SOP를 근거로 타 출처로의 리소스 요청이 금지되고 웹 브라우저 콘솔창에는 CORS 관련 에러메시지가 표시되게 됩니다.
+
+<br />
+
+```
+🚨 Access to fetch at ‘https://www.google.com/’ from origin ‘http://localhost:3000’ has been blocked by CORS policy: No ‘Access-Control-Allow-Origin’ header is present on the requested resource. 
+If an opaque response serves your needs, set the request’s mode to ‘no-cors’ to fetch the resource with CORS disabled.
+```
+
+<br />
+
+# CORS(Cross-Origin Resource Sharing)
+
+---
+
+물론 정확하진 않겠지만, CORS를 아주 간단하게 요약해보자면 `다른 웹 사이트의 리소스를 가져오는 것`을 의미합니다.
+
+우리가 웹 브라우저에서 `https://www.google.com/`에 접속한다면 다음과 같은 화면을 볼 수 있습니다.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135004194-780498b0-2d2a-469c-87c8-ff690fabec22.png)
+
+<br />
+
+위 페이지는 `html`, `css`, `javascript`로 이루어져 있는 `리소스`이며, 이러한 데이터들은 모두 `https://www.google.com/`라는 `도메인`을 사용하고있는 모종의 서버에서 나온 것입니다. 
+
+이때 위 리소스의 `출처`는 `https://www.google.com/`가 되는 것이죠.
+
+<br />
+
+그리고 `https://www.google.com/`에서 받아온 리소스에서 내부적으로 javascript를 통해 `https://www.naver.com/`로 임의의 데이터를 요청하는 상황을 `CORS`라고 부르게 됩니다.
+
+`https://www.google.com/`와 `https://www.naver.com/`는 서로 다른 `출처`이기 때문이죠.
+
+<br />
+
+여기서 `출처(Origin)`에 대해 조금 더 자세히 설명해보자면, `HTTP URL`과 관련이 있습니다.
+
+URL에는 정말 많은 요소가 존재하지만, 기본적으로 아래의 요소가 모두 같은 경우 같은 `출처(Origin)`이라고 부릅니다.
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135007786-c8e14138-1ed4-489f-9263-f4900feaa55b.png)
+
+<br />
+
+> 위 이미지에서 `Protocol`은 `Scheme`이라고 부르기도 합니다.
+
+<br />
+
+한가지 짚고 넘어가자면 우리는 보통 브라우저에서 `https://www.google.com/` 라고 입력하여 구글에 접속하지, `https://www.google.com:443/` 이라고 입력해서 접속하진 않죠?
+
+이렇게 생략할 수 있는 특별한 `포트(Port)`들이 존재하는데 이러한 포트들을 `Well Known Ports`라고 부르며, 이 특별한 포트들을 관리하는 범세계적인 기구가 `IANA`입니다.
+
+위 포트들에 대한 내용은 [https://www.iana.org/](https://www.iana.org/)의 [Service Name and Transport Protocol Port Number Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml)문서에서 확인하실 수 있습니다.
+
+위 URL에서 `스킴(Scheme)`은 `https`이므로 자연스레 `Well Known Port`인 `443`을 사용하게 되고, 이는 생략할 수 있게 되는것입니다.
+
+<br />
+
+이에 대한 추가적인 레퍼런스는 HTTP/1.1이 정의된 [RFC-2616](https://datatracker.ietf.org/doc/html/rfc2616)을 보시면 됩니다.
+
+<br />
+
+```
+3.3.2 http URL
+
+…
+If the port is empty or not given, port 80 is assumed. 
+The semantics are that the identified resource is located at the server listening for TCP connections on that port of that host, and the Request-URI for the resource is abs_path (section 5.1.2).
+…
+
+```
+
+<br />
+
+혹은 영문서라 부담스럽다 싶으시면 흔히 `다람쥐책`이라고 불리우는 [HTTP 완벽 가이드](http://www.kyobobook.co.kr/product/detailViewKor.laf?mallGb=KOR&ejkGb=KOR&barcode=9788966261208)를 읽어보시는 것도 좋을 것 같습니다.
+
+<br />
+
+CORS는 세가지 방식을 통해 허용됩니다.
+
+이 세가지 방식을 잘 이해해야 CORS로 인한 문제를 회피하거나 해결할 수 있습니다.
+
+<br />
+
+# Preflight
+
+---
+
+`사전요청(Preflight)`은 타 출처로의 리소스 요청시 요청을 받는 서버에서 CORS 요청에 대한 메서드와 헤더에 대해 인식하고 있는지를 먼저 체크하는 것으로, 가장 일반적인 시나리오입니다.
+
+사전요청은 HTTPHeader("Access-Control-Request-Method"), HTTPHeader("Access-Control-Request-Headers"), HTTPHeader("Origin") 총 3가지의 HTTP request headers를 사용하는 HTTPMethod("OPTIONS") 요청이며, 위 헤더에 대한 검사와 모종의 처리를 서버에서 해주게 되면 사전요청이 통과됩니다.
+
+우리가 자바스크립트의 `fetch`나 `axios`등을 사용하여 브라우저에게 타 출처의 리소스를 받아오라는 명령을 내리면 브라우저는 서버에게 사전요청(Preflight)을 먼저 보내고, 서버는 사전요청에 대한 응답으로 현재 자신이 어떤 것들을 허용하고, 어떤 것들을 금지하고 있는지에 대한 정보를 응답 헤더에 담아서 브라우저에게 다시 보내주게 됩니다.
+
+<br />
+
+```
+OPTIONS /resource/foo
+Access-Control-Request-Method: DELETE
+Access-Control-Request-Headers: origin, x-requested-with
+Origin: https://foo.bar.org
+```
+
+<br />
+
+```
+HTTP/1.1 204 No Content
+Connection: keep-alive
+Access-Control-Allow-Origin: https://foo.bar.org
+Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE
+Access-Control-Max-Age: 86400
+```
+
+<br />
+
+브라우저는 자신이 보낸 사전요청과 타 출처의 서버가 응답에 담아준 내용을 비교한 후, 이 요청을 보내는 것이 가능하다고 판단되면 그제야 같은 진입점(Endpoint)으로 본 요청을 보내게 됩니다. 
+
+이후 서버가 이 본 요청에 대한 응답을 하면 브라우저는 최종적으로 이 응답 데이터를 자바스크립트에게 넘겨줍니다.
+
+간단하게 `vue cli`를 통해 프로젝트를 하나 만들고, `axios`를 통해 Preflight를 재현해봤습니다.
+
+<br />
+
+```javascript
+login() {
+      let uri = 'http://www.ark-inflearn.shop/api/v1/login';
+      let data = {
+        email: "test12551@email.com",
+        password: "AASHFKHQWFQYW#qwhfgqwf123!",
+      }
+      axios.post(uri, data, { withCredentials: true })
+          .then(() => {
+            alert("Successes login!");
+          })
+          .catch(err => {
+            alert(err.response.data.responseBody);
+          });
+    }
+```
+
+<br />
+
+![image](https://user-images.githubusercontent.com/71188307/135010096-5649b31e-87cc-41ac-899e-f84f19e2ee8d.png)
+
+<br />
+
+login 엔드포인트에 대해 프리플라이트 요청이 먼저 발생하고, login 엔드포인트로 본 요청이 전송됐음을 확인할 수 있었습니다.
+
+<br />
+
