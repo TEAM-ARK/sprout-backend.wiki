@@ -368,7 +368,29 @@ public class WebConfig implements WebMvcConfigurer {
 
 <br />
 
-> `JSESSIONID`: 자바 서블릿이 정의한 쿠키 이름 표준 스펙입니다. 자바 서블릿을 구현한 구현체로 `네티`, `언더토우`, `톰캣`, `아파치` 등등이 있는데, 이처럼 자바 서블릿을 구현한 웹 서버라면 기본적으로 자바 서블릿 표준 스펙을 따르기 때문에 쿠키 이름이 `JSESSIONID`으로 응답됩니다. 이는 서버 개발자가 임의로 변경할수도 있습니다. 편의상 자바 진영에서 톰캣을 가장 많이 사용하기 때문에 톰캣이 발급하는 쿠키 이름이라고도 많이 표현되는 편입니다.
+> `JSESSIONID`: 
+>
+> 자바 서블릿이 정의한 쿠키 이름 표준 스펙입니다. 
+> 자바 서블릿을 구현한 구현체로 `네티`, `언더토우`, `톰캣`, `아파치` 등등이 있는데, 이처럼 자바 서블릿을 구현한 웹 서버라면 기본적으로 자바 서블릿 표준 스펙을 따르기 때문에 쿠키 이름이 `JSESSIONID`으로 응답됩니다. 
+> 이는 서버 개발자가 임의로 변경할수도 있습니다. 
+> 편의상 자바 진영에서 톰캣을 가장 많이 사용하기 때문에 톰캣이 발급하는 쿠키 이름이라고도 많이 표현되는 편입니다.
+>
+>
+> `관련 레퍼런스`: https://javaee.github.io/servlet-spec/downloads/servlet-4.0/servlet-4_0_FINAL.pdf
+> 
+> ```
+> 7.1.1 Cookies
+> 
+> ...
+> 
+> The container sends a cookie to the client. The client will then return the cookie on
+> each subsequent request to the server, unambiguously associating the request with a
+> session. The standard name of the session tracking cookie must be JSESSIONID.
+> Containers may allow the name of the session tracking cookie to be customized
+> through container specific configuration.
+> 
+> ...
+> ```
 
 <br />
 
