@@ -364,19 +364,18 @@ public class WebConfig implements WebMvcConfigurer {
 
 <br />
 
-위 내용에 대해 설명드리자면, `사전요청(Preflight)`에는 쿠키가 없으므로 (Spring에서 사용하는 Tomcat은 `JSESSIONID`이라는 이름으로 쿠키를 내려줍니다.) CORS는 반드시 스프링 시큐리티보다 먼저 체크되고 처리되어야 한다는 것입니다.
-
-<br />
-
-> `JSESSIONID`: 
+> 🤔 `JSESSIONID` ? : 
 >
 > 자바 서블릿이 정의한 쿠키 이름 표준 스펙입니다. 
+>
 > 자바 서블릿을 구현한 구현체로 `네티`, `언더토우`, `톰캣`, `아파치` 등등이 있는데, 이처럼 자바 서블릿을 구현한 웹 서버라면 기본적으로 자바 서블릿 표준 스펙을 따르기 때문에 쿠키 이름이 `JSESSIONID`으로 응답됩니다. 
-> 이는 서버 개발자가 임의로 변경할수도 있습니다. 
+>
+> 이는 서버 개발자가 임의로 변경할수도 있습니다.
+>
 > 편의상 자바 진영에서 톰캣을 가장 많이 사용하기 때문에 톰캣이 발급하는 쿠키 이름이라고도 많이 표현되는 편입니다.
 >
 >
-> `관련 레퍼런스`: https://javaee.github.io/servlet-spec/downloads/servlet-4.0/servlet-4_0_FINAL.pdf
+> `📜 관련 레퍼런스`: https://javaee.github.io/servlet-spec/downloads/servlet-4.0/servlet-4_0_FINAL.pdf
 > 
 > ```
 > 7.1.1 Cookies
@@ -391,6 +390,10 @@ public class WebConfig implements WebMvcConfigurer {
 > 
 > ...
 > ```
+
+<br />
+
+위 내용에 대해 설명드리자면, `사전요청(Preflight)`에는 쿠키가 없으므로 CORS는 반드시 스프링 시큐리티보다 먼저 체크되고 처리되어야 한다는 것입니다.
 
 <br />
 
