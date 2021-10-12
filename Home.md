@@ -18,6 +18,7 @@
 <br />
 
 ## **📜 Secure**
+  - [Remember-Me - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-Remember-Me)
   - [REST API 기반의 인증 아키텍처 - 한창훈](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-REST-API-%EA%B8%B0%EB%B0%98%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98)
   - [Oauth Custom Redirect URI - 이승재](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%5BSpring-Security%5D-Oauth-Custom-Redirect-URI)
   
