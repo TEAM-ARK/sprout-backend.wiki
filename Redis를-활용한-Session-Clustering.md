@@ -200,7 +200,8 @@ spring:
 
 <br>
 
-![image](https://user-images.githubusercontent.com/60773356/142600795-94397682-74aa-4c91-ba57-4ee1ca9f00c4.png)
+![image](https://user-images.githubusercontent.com/60773356/142605840-d25e27db-355c-41e3-9cf3-6e2c9ff7da22.png)
+
 
 저희 서버에 성공적으로 배포되어 세션 클러스터링이 적용된 모습입니다.
 
