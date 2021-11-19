@@ -27,6 +27,7 @@
 ## **📜 Server**
 - [Nginx를 통한 리버스 프록시 - 손민철](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/Nginx%EB%A5%BC-%ED%86%B5%ED%95%9C-%EB%A6%AC%EB%B2%84%EC%8A%A4-%ED%94%84%EB%A1%9D%EC%8B%9C)
 - [무중단 배포 자동화 - 손민철](https://github.com/Ark-inflearn/inflearn-clone-back/wiki/%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%B0%B0%ED%8F%AC-%EC%9E%90%EB%8F%99%ED%99%94)
+- [Redis를 활용한 Session Clustering - 손민철](https://github.com/TEAM-ARK/sprout-backend/wiki/Redis%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%9C-Session-Clustering)
 
 <br />
 
